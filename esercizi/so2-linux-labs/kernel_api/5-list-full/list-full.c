@@ -4,6 +4,7 @@
  * list-full.c: Working with lists (advanced)
  */
 
+#include "linux/container_of.h"
 #include <linux/module.h>
 #include <linux/init.h>
 #include <linux/kernel.h>
@@ -40,10 +41,13 @@ static struct task_info *task_info_alloc(int pid)
 
 static struct task_info *task_info_find_pid(int pid)
 {
-	struct list_head *p;
 	struct task_info *ti;
 
 	/* TODO 1: Look for pid and return task_info or NULL if not found */
+	list_for_each_entry(ti, &head, list) {
+		if (pid == ti->pid)
+			return ti;
+	}
 
 	return NULL;
 }
@@ -128,6 +132,9 @@ static void list_full_exit(void)
 	struct task_info *ti;
 
 	/* TODO 2: Ensure that at least one task is not deleted */
+	ti = container_of(head.next, struct task_info, list);
+	atomic_set(&ti->count, 100);
+	ti->timestamp = jiffies;
 
 	task_info_remove_expired();
 	task_info_print_list("after removing expired");

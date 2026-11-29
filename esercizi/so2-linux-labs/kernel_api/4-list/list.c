@@ -42,6 +42,8 @@ static void task_info_add_to_list(int pid)
 	struct task_info *ti;
 
 	/* TODO 1: Allocate task_info and add it to list */
+	ti = task_info_alloc(pid);
+	list_add(&ti->list, &head);
 }
 
 static void task_info_add_for_current(void)
@@ -68,10 +70,28 @@ static void task_info_print_list(const char *msg)
 
 static void task_info_purge_list(void)
 {
-	struct list_head *p, *q;
+	struct list_head *p;
+	// struct list_head *tmp;
 	struct task_info *ti;
+	struct task_info *tmp;
 
 	/* TODO 2: Iterate over the list and delete all elements */
+
+	// NB: tmp viene utilizzato implicitamente dalle macro con safe (ci salvano 
+	// dentro il puntatore al prossimo elemento all'inizio del ciclo). Non c'è 
+	// quindi bisogno di utilizzare tmp dentro al ciclo.
+	//
+	// list_for_each_safe(p, tmp, &head) {
+	//     ti = list_entry(p, struct task_info, list);
+	// 	   list_del(p);
+	// 	   kfree(ti);
+	// }
+
+	// oppure
+	list_for_each_entry_safe(ti, tmp, &head, list) {
+		list_del(&ti->list);
+		kfree(ti);
+	}
 }
 
 static int list_init(void)

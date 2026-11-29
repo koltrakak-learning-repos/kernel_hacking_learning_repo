@@ -18,14 +18,12 @@ static char *mem;
 
 static int mem_init(void)
 {
-	size_t i;
-
 	mem = kmalloc(4096 * sizeof(*mem), GFP_KERNEL);
 	if (mem == NULL)
 		goto err_mem;
 
 	pr_info("chars: ");
-	for (i = 0; i < 4096; i++) {
+	for (size_t i = 0; i < 4096; i++) {
 		if (isalpha(mem[i]))
 			printk("%c ", mem[i]);
 	}
