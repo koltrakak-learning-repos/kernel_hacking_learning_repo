@@ -175,9 +175,11 @@ Dalla manpage: The trace-cmd command interacts with the Ftrace tracer that is bu
     - it will only trace the given function and all functions that it calls
     - you can have more than one -g on the command line
 
+## problemi di buffer overrun e tips per tracing
+
 ...
 
-## problemi di buffer overrun
+il prof ha condiviso dei trick ma nella mia versione delle slide non ci sono
 
 ...
 
@@ -185,20 +187,29 @@ una buona idea è spegnere la traccia appena avviene l'evento di interesse che �
 
 # Tracing I/O
 
-finora abbiamo visto come fare tracing sulla CPU
+Finora abbiamo visto come fare tracing solo per quanto riguarda la CPU. Vediamo come funziona il tracing con i dispositivi di I/O
 
-...
+Partiamo scoprendo quali dispositivi di I/O abbiamo sulla macchina: 
 
-con l'I/O la variabilità e la riproducibilità dei risultati è molto più marcata
+- `lsblk -o NAME,FSTYPE,LABEL,MOUNTPOINT,SIZE,MODEL`
 
-- considera avere un blocco in cache piuttosto che dover accedere il disco
-- per questo motivo è comune in questo contesto flushare le cache per fare dei test riproducibili
+NB: Con l'I/O la variabilità dei risultati è molto più alta e di conseguenza la ripetibilità dei test diventa più importante e complicata
 
-...
+- considera avere un blocco in cache piuttosto che dover accedere il disco, la latenza di un accesso varia di diversi ordini di grandezza
+    - lo stato delle varie cache coinvolte può influenzare in modo sostanziale quanto e quale tipo di I/O viene effettivamente eseguito con un dispositivo di storage, quando si effettua un test di I/O
+- per questo motivo, in questo contesto è comune **flushare le cache** per garantire dei test ripetibili 
+    - `sudo sync && echo 3 | sudo tee /proc/sys/vm/drop_caches`
 
-possiamo utilizzare il blk tracer di ftrace
+I test di I/O che possiamo fare sono di due tipi:
 
-- ... però sembra non funzionare bene
+- analisi grossolana / aggregata, per esempio: `iostat -x <nome-dispositivo> 1`
+    - (iostat ~= top ma per l'I/O)
+- analisi dettagliata: mediante tracing degli eventi interni al block layer
+- a seconda delle circostanze, è più appropriato il primo o il secondo tipo di analisi
+
+## Analisi dettagliata
+
+ftrace disponde di un blk tracer! Però sembra non funzionare bene...
 
 ...
 
