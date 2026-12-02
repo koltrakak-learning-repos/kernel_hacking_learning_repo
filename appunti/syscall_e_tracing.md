@@ -215,6 +215,20 @@ ftrace disponde di un blk tracer! Però sembra non funzionare bene...
 
 abbiamo anche un blktrace apposito
 
+- esso traccia **le richieste di I/O** e mostra i vari stati che queste richieste attraversano 
+    - e.g. inserito in coda, issue/dispatch verso il drive, completato
+
+```Che cos'è una richiesta di I/O?
+In breve, è una struttura dati del kernel. Contiene, tra altri campi, il blocco di partenza da leggere/scrivere
+e quanti blocchi leggere/scrivere.
+
+Le richieste di I/O vengono generati in vari modi:
+
+- da system call read/write
+- da handler di eccezioni
+- da prefetching / read-ahead
+```
+
 ...
 
 se si trova un bug nel kernel, ricordarsi di aggiungere un reproducer (selftests)
