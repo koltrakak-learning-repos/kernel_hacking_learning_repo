@@ -41,9 +41,7 @@ TODO: come faccio a capire a quale versione del kernel appartiene un commit?
 - non mi basta controllare tra quali due tag risiede il commit in considerazione
 - vari problemi di linearizzazione causati dalle merge che avvengono dai vari alberi dei mantainer che torvalds pulla durante la merge window
 
-## staging e commit
-
-git distingue tra file modificati non tracciati (untracked) e file modificati pronti per essere modificati
+NB: git distingue tra file modificati non tracciati (untracked) e file modificati pronti per essere modificati
 
 - git add
     - aggiunge file alla staging area
@@ -51,3 +49,44 @@ git distingue tra file modificati non tracciati (untracked) e file modificati pr
         - aggiunge tutto a partire dalla cwd
     - `git add -u`
         - aggiunge tutti i file modificati (non quelli nuovi appena creati) a partire dalla root della git repo 
+
+nuovi branch: `git checkout -b <nome_nuovo_branch>`
+
+...
+
+come facciamo a far si che il nostro nuovo branch corrisponda ad un linux 6.15
+
+- `git reset --hard v6.15`
+    - stiamo cancellando tutti i commit dopo il tag v6.15
+- `git reset --hard` == `git reset --hard HEAD`
+    - cancella tutto fino all'ultimo commit
+- `git reset --hard HEAD~`
+    - cancella tutto fino al commit precedente all'ultimo
+- `git reset --hard HEAD~n`
+    - cancella tutto fino a n commit precedenti all'ultimo
+
+...
+
+git reflog
+
+- mantiene la storia delle azioni
+- sono commit come altri e possiamo quindi anche resettarli
+
+NB: usare il reflog ci può salvare la vita
+
+- ad esempio, facciamo finta di aver resettato fino alla 6.15 ma poi scopriamo che ci serve la 6.16
+- con `git reset <hash_commit_del_reflog>~` permette di annulare il git reset --hard erroneo e possiamo recuparare
+
+## remotes
+
+git remote
+
+...
+
+git fetch
+
+- recupera tutti i commit del mio repository remoto
+- git reset --hard remote/master allinea la mia repo con i commit del mio remote
+- NB: questa coppia fetch e reset è realizzata in un unico comando chiamato git pull
+    - con una differenza importante, git pull gestisce anche i merge, conflitti, fast-forward merge, ...
+    - non sempre questo comportamento è quello che vogliamo, a volte vogliamo solamente riportarci allo stato del remote
