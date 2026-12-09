@@ -89,41 +89,79 @@ NB: git distingue tra file modificati non tracciati (untracked) e file modificat
 - git diff
     - per controllare cosa c'è di diverso nella cartella di lavoro rispetto al commit su cui vi trovate
 
-...
+## RESET E REFLOG
 
-come facciamo a far si che il nostro nuovo branch corrisponda ad un linux 6.15
+Per resettare il contenuto dell'albero rispetto a un commit:
+
+- `git reset --hard <hash del commit>`
+- vien da se che per resettare rispetto al commit in testa:
+    - `git reset --hard` (== `git reset --hard HEAD`)
+- per resettare a commit che precedono quello in testa
+    - `git reset --hard HEAD~` -> precedente
+    - `git reset --hard HEAD~n` -> n posizioni indietro
+
+NB: git reset --hard modifica la storia. I commit successivi a quello a cui ci resettiamo non esisteranno più
+
+
+Esercizio | Come facciamo a far si che un nuovo branch corrisponda ad un linux 6.15?
 
 - `git reset --hard v6.15`
     - stiamo cancellando tutti i commit dopo il tag v6.15
-- `git reset --hard` == `git reset --hard HEAD`
-    - cancella tutto fino all'ultimo commit
-- `git reset --hard HEAD~`
-    - cancella tutto fino al commit precedente all'ultimo
-- `git reset --hard HEAD~n`
-    - cancella tutto fino a n commit precedenti all'ultimo
 
-...
 
-git reflog
+Facciamo finta di commettere un errore (forse) fatale: volevamo linux 6.16 e non 6.15
 
-- mantiene la storia delle azioni
-- sono commit come altri e possiamo quindi anche resettarli
+- abbiamo però cancellato tutti i commit successivi a quello taggato con 6.15
+- Come recuperare questo disastro? Utilizzando i reflog!
 
-NB: usare il reflog ci può salvare la vita
+Il regflog mantiene la storia delle azioni compute su ogni branch della nostra repo
 
-- ad esempio, facciamo finta di aver resettato fino alla 6.15 ma poi scopriamo che ci serve la 6.16
-- con `git reset <hash_commit_del_reflog>~` permette di annulare il git reset --hard erroneo e possiamo recuparare
+- sostanzialmente, esiste un refcommit per ogni azione compiuta
+    - per visualizzare tali commit: `git reflog`
+- NB: sono commit come altri e possiamo quindi anche resettarli, resettando quindi le azioni corrispondenti
+    - ci si può poi muovere tra questi refcommit sempre con il comando reset
+- eseguendo `git reset <hash_commit_del_reflog>~` possiamo annulare il git reset --hard erroneo, ripristinando così lo stato della nostra repo
 
-## remotes
+## Remotes
 
-git remote
+Per visualizzare i repo remoti:
 
-...
+- `git remote`
+- `git remote -v` -> visualizza info aggiuntive
 
-git fetch
+Per aggiungere un repo remoto:
+
+- `git remote add <nome_che_si_vuole_dare_al_repo> <URL del repo>`
+- utile per aggiungere una repo locale a github se non la si è clonata
+
+
+Git fetch
 
 - recupera tutti i commit del mio repository remoto
-- git reset --hard remote/master allinea la mia repo con i commit del mio remote
-- NB: questa coppia fetch e reset è realizzata in un unico comando chiamato git pull
-    - con una differenza importante, git pull gestisce anche i merge, conflitti, fast-forward merge, ...
-    - non sempre questo comportamento è quello che vogliamo, a volte vogliamo solamente riportarci allo stato del remote
+
+Possiamo poi settare il nostro stato a quello del repository remoto con
+
+- `git reset --hard <nome dato al repository remoto>/<branch>`
+    - praticamente equivale torniamo allo stato successivo a quello di un clone
+- immagino che una maniera per mantenere i miei commit locali sia semplicemente quella di spostare il branch con `git branch -f <nome dato al repository remoto>/<branch>`
+
+NB: questa coppia fetch e reset è realizzata in un unico comando chiamato git pull
+
+- con una differenza importante, git pull gestisce anche i merge, conflitti, fast-forward merge, ...
+- non sempre questo comportamento è quello che vogliamo, a volte vogliamo solamente riportarci allo stato del remote
+
+Per sincronizzarsi con un branch remoto la cui storia è cambiata, ci sono almeno due opzioni.
+
+- una è utilizzare `git pull`
+    - effettua il fetch ed il merge di tutti i commit remoti
+    - se il branch locale è identico al branch remoto, a meno dei soli commit nuovi che sono presenti nel branch remoto, allora il git pull si limita ad applicare tutti i commit nuovi, rendendo i due branch identici. 
+        - fast forward merge
+    - se invece la storia tra branch locale e branch remoto non coincide git pull potrebbe fallire, oppure effettuare un merge tra la storia nel branch locale e quella nel branch remoto
+
+- se non si è sicuri che il merge vada bene, allora è meglio ricorrere a:
+    - `git fetch` && `git reset --hard <nome dato al repository remoto>/<branch>`
+
+
+
+
+
