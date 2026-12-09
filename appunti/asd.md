@@ -129,6 +129,10 @@ Per visualizzare i repo remoti:
 - `git remote`
 - `git remote -v` -> visualizza info aggiuntive
 
+Per visualizzare i branch remoti
+
+- `git branch -r`
+
 Per aggiungere un repo remoto:
 
 - `git remote add <nome_che_si_vuole_dare_al_repo> <URL del repo>`
@@ -161,7 +165,87 @@ Per sincronizzarsi con un branch remoto la cui storia è cambiata, ci sono almen
 - se non si è sicuri che il merge vada bene, allora è meglio ricorrere a:
     - `git fetch` && `git reset --hard <nome dato al repository remoto>/<branch>`
 
+## Commit di parte delle modifiche
+
+il meccanismo di separazione che c'è tra diff non-stage e diff-staged è tipicamente utilizzato per spezzettare un grosso contributo in tanti commit separati più piccoli
+
+...
 
 
+`git diff` mostra solo i diff che non sono staged
+
+`git diff --cached` per vedere le diff staged
+
+`git reset` per togliere i file dalla staging area
+
+- comando overloaded ...
+- NB: `git restore --staged` sembra essere una soluzione migliore
 
 
+...
+
+git add -p
+
+- modalità interattiva per formare patch gestendo un hunk alla volta
+
+NB: in questa modalità interattiva è possibile anche modificare le modifiche che stai stageando
+
+- con e parte un editor di testo che ti modifica il tuo cambiamento...
+- **...non modifica però il tuo file sorgente! Modifica solo il cambiamento che stai stageando!**
+- serve a produrre delle patch da committare
+
+## Spezzare dei commit già creati
+
+Innanzitutto, dobbiamo annullare i commit che vogliamo spezzettare
+
+`git reset HEAD~`
+
+- senza --hard git reset mi cambia la storia (mi toglie i commit)
+- ma non mi scarta le mie modifiche -> rimangono come modifiche non staged
+
+A questo punto possiamo spezzettare i nostri cambiamenti con git add -p
+
+### rebase
+
+io posso modificare la storia locale come mi pare
+
+- posso spostare un commit sotto al padre
+- posso eliminare un commit in mezzo alla storia
+- posso modificare il messaggio di qualsiasi commit
+- posso fondere (squash) più commit tra di loro
+
+il comando per fare questo è 
+
+`git rebase -i <padre del commit da cui cominciare a modificare la storia>`
+
+```
+metodo più veloce per spezzare dei commit già creati
+```
+
+per modificare solamente il commit in testa posso usare 
+
+- git commit --amend
+- con git commit --amend -a mi prende anche le modifiche che ho aggiunto adesso
+
+## Creare ed applicare patch
+
+una patch è sostanzialmente una diff salvata in un file
+
+posso creare le patch dai miei commit con `git format-patch <padre del commit da cui voglio partire per creare una patch>`
+
+Le patch vengono create già con un header formato email
+
+- sono già pensate per essere spedite
+
+Per applicare una o più patch `git am <patch>`
+
+- am sta per apply mailbox
+
+se durante l'applicazione della patch sorgono dei conflitti git am fallirà
+
+- usiamo `git am -3 <patch>` 
+- se il conflitto è risolvibile, il tool tenterà di risolvere da solo
+- altrimenti, starà a noi programmatori decidere se la versione del codice buona è quella nella patch o quella che abbiamo noi nel nostro albero (HEAD)
+    - am aggiungerà dei marker nel codice sorgente che segneranno le posizioni dei conflitti
+    - noi programmotori dovremo eliminare la versione che non ci interessa del codice e cancellare i marker
+    - alternativamente, possiamo anche proporre eliminare entrambe le proposte e scrivere quello che ci pare
