@@ -7,13 +7,16 @@ Aldilà dello sviluppo del mio codice, due attività centrali nella vita di un k
 
 # Git
 
+## Log
+
 - git log
     - `--oneline`
+    - `--graph`
     - `-p`
         - mostra i diff di ogni commit (p=patch)
     - `git log <hash_primo_commit>~..<hash_ultimo_commit>`
         - mostra un intervallo di commit
-        - NB: ~ significa "padre di"
+            - ~ significa "padre di"
             - non si capisce come mai ma spesso gli intervalli in git sono esclusivi a sinistra
     - `git log <nome_branch>`
         - mi permette di guardare i commit anche di altri branche senza fare switch/checkout
@@ -23,23 +26,52 @@ Aldilà dello sviluppo del mio codice, due attività centrali nella vita di un k
     - a default mostra i dettagli dell'ultimo commit
         - posso anche passare un hash per guardare tutti i dettagli di un commit precedente
         - NB: l'ultimo commit è etichettato con un puntatore che si chiama HEAD
+            - HEAD is the symbolic name for the currently checked out commit -- it's essentially what commit you're working on top of.
+            - HEAD always points to the most recent commit which is reflected in the working tree. Most git commands which make changes to the working tree will start by changing HEAD.
+            - Normally HEAD points to a branch name (like bugFix). When you commit, the status of bugFix is altered and this change is visible through HEAD.
+    - Per vedere il log ristretto di un solo commit, devo specificare (scomodamente) un intervallo `git log <hash_primo_commit>~..<hash_primo_commit>`
 
-- git tag
-    - i tag marchiano le release di linux
-    - ogni nuova release viene ufficializzata da torvalds creando un commit che non modifica niente
-        - serve solo come commit segnaposto che viene marchiato con un tag con il nome della versione
-    - TODO: dato un tag possiamo usare git log e filtrare tutti i commit fino a quel tag
-    - TODO: possiamo anche far spuntare tutti i commit che toccano un dato file, o wildcard
+### Tags
 
-- git clean
-    - pulisce tutti i file non tracciati
-    - parte solo dalla cartella corrente
+Si può associare un tag a ciascun commit, tramite il comando git tag
 
+- i tag marchiano le release di linux
+- ogni nuova release viene ufficializzata da torvalds creando un commit che non modifica niente
+- serve solo come commit segnaposto che viene marchiato con un tag con il nome della versione
 
-TODO: come faccio a capire a quale versione del kernel appartiene un commit?
+Per stampare tutti i tag in un repository: 
 
-- non mi basta controllare tra quali due tag risiede il commit in considerazione
+- `git tag`
+
+Dato un tag, possiamo usare git log e filtrare tutti i commit fino a quel tag, eventualmente filtrando anche un certo insieme di file: 
+
+- `git log <tag> [<pattern dei file>]`
+- Ad esempio:
+    - `git log v5.4` 
+        - tutti i log fino a quello etichettato come v5.4
+    - `git log v5.4 block/bfq*` 
+        - log fino al tag v5.4, solo i commit riguardanti file che risiedono in block/ e iniziano per bfq
+
+Si può creare un branch anche a partire da un tag. In tal caso, il nuovo branch avrà tutti i commit fino al commit etichettato con tale tag, ad esempio:
+
+- `git checkout -b <nome nuovo branch> v5.12`
+    - sarà una copia del master, tagliato al commit che ha come tag v5.12
+
+### Esercizio | Come faccio a capire a quale versione del kernel appartiene un commit?
+
+non mi basta cercare nel log controllando tra quali due tag risiede il commit in considerazione
+
 - vari problemi di linearizzazione causati dalle merge che avvengono dai vari alberi dei mantainer che torvalds pulla durante la merge window
+
+Un metodo è il seguente:
+
+- `git log --oneline | egrep "commit message"`
+    - trova l'hash del commit, dopodiché
+- `git tag --contains <hash>`
+    - riporterà tutti i tag per i quali il commit è disponibile. 
+    - NB: Di nuovo, non basta cercare il commit nell'output di git log, perché la storia non è lineare.
+
+## Pulizia e aggiunta file
 
 NB: git distingue tra file modificati non tracciati (untracked) e file modificati pronti per essere modificati
 
@@ -50,7 +82,12 @@ NB: git distingue tra file modificati non tracciati (untracked) e file modificat
     - `git add -u`
         - aggiunge tutti i file modificati (non quelli nuovi appena creati) a partire dalla root della git repo 
 
-nuovi branch: `git checkout -b <nome_nuovo_branch>`
+- git clean
+    - pulisce tutti i file non tracciati
+    - parte solo dalla cartella corrente
+
+- git diff
+    - per controllare cosa c'è di diverso nella cartella di lavoro rispetto al commit su cui vi trovate
 
 ...
 
